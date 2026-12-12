@@ -2,6 +2,7 @@ const { MORSE, normalizeMorseText } = require('./morse.js')
 
 let audioContext = null
 let activePlayback = null
+let lastOutputTime = -Infinity
 
 function getContext() {
   if (!audioContext && wx.createWebAudioContext) {
@@ -13,6 +14,9 @@ function getContext() {
 function release(playback, interrupt) {
   if (!playback || playback.released) return
   playback.released = true
+  if (audioContext.state === 'running' && audioContext.currentTime >= playback.signalStart) {
+    lastOutputTime = audioContext.currentTime
+  }
   clearTimeout(playback.timer)
   playback.oscillator.onended = null
   if (interrupt) {
@@ -55,19 +59,25 @@ function play(text, options = {}) {
     return 0
   }
 
-  if (context.state === 'suspended' && context.resume) context.resume()
+  const wasSuspended = context.state === 'suspended'
+  if (wasSuspended) {
+    lastOutputTime = -Infinity
+    if (context.resume) context.resume()
+  }
 
   const frequency = positiveNumber(options.frequency, 650)
   const { unit, characterGap, wordGap } = timingFor(options.wpm, options.effectiveWpm)
   const edge = Math.min(0.005, unit / 4)
   const startTime = context.currentTime
-  let cursor = startTime + 0.08
+  // Give the device output time to wake up before the first Morse element.
+  const signalStart = startTime + (startTime - lastOutputTime < 2 ? 0.08 : 0.4)
+  let cursor = signalStart
 
   // One oscillator and one gain node per transmission, including long sentences.
   // Silence between elements is scheduled on the gain, not by allocating nodes.
   const oscillator = context.createOscillator()
   const gain = context.createGain()
-  const playback = { oscillator, gain, timer: null, released: false }
+  const playback = { oscillator, gain, signalStart, timer: null, released: false }
   activePlayback = playback
   oscillator.type = 'sine'
   oscillator.frequency.value = frequency
@@ -93,7 +103,7 @@ function play(text, options = {}) {
     })
   })
 
-  oscillator.start(startTime + 0.08)
+  oscillator.start(startTime)
   oscillator.stop(cursor + 0.01)
   const durationMs = (cursor - startTime) * 1000
   // Fallback for platforms that do not dispatch onended reliably. Check audio

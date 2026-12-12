@@ -73,7 +73,7 @@ function pulses(gain) {
 for (const wpm of [5, 15, 60]) {
   const test = harness()
   const unit = 1.2 / wpm
-  close(test.audio.play('  a \n\t E  ', { wpm, frequency: 750 }), 80 + 13 * unit * 1000)
+  close(test.audio.play('  a \n\t E  ', { wpm, frequency: 750 }), 400 + 13 * unit * 1000)
   assert.strictEqual(test.oscillators.length, 1)
   assert.strictEqual(test.gains.length, 1)
   assert.strictEqual(test.oscillators[0].frequency.value, 750)
@@ -86,10 +86,21 @@ for (const wpm of [5, 15, 60]) {
   test.audio.stop()
 }
 const letters = harness()
-close(letters.audio.play('EE', { wpm: 15 }), 480)
+close(letters.audio.play('EE', { wpm: 15 }), 800)
 const pair = pulses(letters.gains[0])
 close(pair[1].start - pair[0].end, 0.24)
 letters.audio.stop()
+
+const startup = harness()
+close(startup.audio.play('E'), 480)
+close(startup.oscillators[0].started, 10)
+close(pulses(startup.gains[0])[0].start, 10.4)
+close(startup.audio.play('E'), 480) // A stop before the first tone keeps the startup lead.
+startup.context.currentTime = 11
+close(startup.audio.play('E'), 160)
+startup.context.state = 'suspended'
+close(startup.audio.play('E'), 480)
+startup.audio.stop()
 
 const farnsworth = harness()
 const timing = farnsworth.audio.timingFor(20, 10)
