@@ -6,6 +6,11 @@ const ORDER = 'KMURESNAPTLWI.JZ=FOY,VGCQ?HBDX/1234567890'
 const ROUND_SIZE = 25
 const LESSON_KEY = 'kochLesson'
 
+function containsTouch(rect, touch) {
+  return touch.clientX >= rect.left && touch.clientX < rect.right
+    && touch.clientY >= rect.top && touch.clientY < rect.bottom
+}
+
 function lessonKeys(lesson) {
   const pool = ORDER.slice(0, lesson + 1)
   return PRACTICE_CHARACTERS.map(value => ({ value, enabled: pool.includes(value) }))
@@ -38,6 +43,7 @@ Page({
     total: 0,
     correct: 0,
     accuracy: 0,
+    keyPreview: null,
   },
 
   onLoad() {
@@ -51,6 +57,7 @@ Page({
   },
 
   selectLesson(lesson) {
+    this.cancelKeyTouch()
     this.stopPlayback()
     this.setData({
       lesson,
@@ -93,6 +100,7 @@ Page({
   },
 
   nextRound() {
+    this.cancelKeyTouch()
     const pool = ORDER.slice(0, this.data.lesson + 1)
     const answer = Array.from({ length: ROUND_SIZE }, () => pool[Math.floor(Math.random() * pool.length)]).join('')
     const { wpm, frequency, effectiveWpm = wpm } = getApp().globalData.cwSettings
@@ -131,9 +139,84 @@ Page({
     if (this.data.isPlaying) this.setData({ isPlaying: false })
   },
 
-  enterCharacter(event) {
+  startKeyTouch(event) {
+    if (this.keyTouch || event.touches.length !== 1) return
+    const touch = event.changedTouches[0]
+    const { value, backspace } = event.currentTarget.dataset
+    if (backspace ? (!this.data.input || this.data.submitted) : !lessonKeys(this.data.lesson).some(key => key.value === value && key.enabled)) return
+
+    const gesture = { id: touch.identifier, backspace, touch, moves: [], rects: null }
+    this.keyTouch = gesture
+    wx.createSelectorQuery().in(this).selectAll('.quick-key')
+      .fields({ rect: true, size: true, dataset: true }, rects => {
+        if (this.keyTouch !== gesture) return
+        gesture.rects = rects || []
+        this.updateKeyTouch(gesture)
+      }).exec()
+  },
+
+  moveKeyTouch(event) {
+    this.trackKeyTouch(event, false)
+  },
+
+  endKeyTouch(event) {
+    this.trackKeyTouch(event, true)
+  },
+
+  trackKeyTouch(event, ended) {
+    const gesture = this.keyTouch
+    const touch = gesture && event.changedTouches.find(item => item.identifier === gesture.id)
+    if (!touch || gesture.ended) return
+    gesture.touch = touch
+    gesture.ended = ended
+    if (gesture.backspace) gesture.moves.push(touch)
+    this.updateKeyTouch(gesture)
+  },
+
+  updateKeyTouch(gesture) {
+    if (!gesture.rects) return
+    let key
+    if (gesture.backspace) {
+      const rect = gesture.rects.find(item => item.dataset.backspace)
+      if (!rect || gesture.moves.some(touch => !containsTouch(rect, touch))) {
+        this.cancelKeyTouch()
+        return
+      }
+      if (containsTouch(rect, gesture.touch)) key = rect
+      gesture.moves = []
+    } else {
+      const enabled = ORDER.slice(0, this.data.lesson + 1)
+      key = gesture.rects.find(item => item.dataset.value && enabled.includes(item.dataset.value) && containsTouch(item, gesture.touch))
+    }
+
+    if (gesture.ended) {
+      this.cancelKeyTouch()
+      if (key && gesture.backspace) this.backspace()
+      else if (key) this.enterCharacter(key.dataset.value)
+    } else if (key !== gesture.previewKey) {
+      gesture.previewKey = key
+      this.setData({ keyPreview: key ? this.previewForKey(key) : null })
+    }
+  },
+
+  previewForKey(key) {
+    const { windowWidth, windowHeight } = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()
+    const inset = 4
+    const width = Math.min(key.width * 1.25, windowWidth - inset * 2)
+    const height = Math.min(key.height * 1.5, windowHeight - inset * 2)
+    const left = Math.min(windowWidth - width - inset, Math.max(inset, key.left + (key.width - width) / 2))
+    const above = key.top - height - inset
+    const top = Math.min(windowHeight - height - inset, Math.max(inset, above >= inset ? above : key.bottom + inset))
+    return { left, top, width, height, label: key.dataset.backspace ? '←' : key.dataset.value }
+  },
+
+  cancelKeyTouch() {
+    this.keyTouch = null
+    if (this.data.keyPreview) this.setData({ keyPreview: null })
+  },
+
+  enterCharacter(value) {
     const { answer, input, lesson, submitted } = this.data
-    const { value } = event.currentTarget.dataset
     if (!ORDER.slice(0, lesson + 1).includes(value)) return
     if (!answer) {
       wx.showToast({ title: '请先点击下一轮', icon: 'none' })
@@ -153,6 +236,7 @@ Page({
   submit() {
     const { answer, input, submitted } = this.data
     if (submitted || !answer || input.length !== ROUND_SIZE) return
+    this.cancelKeyTouch()
     const roundCorrect = input.split('').filter((value, index) => value === answer[index]).length
     const sameSpeed = this.scoreWpm === this.roundAudio.wpm && this.scoreEffectiveWpm === this.roundAudio.effectiveWpm
     const rounds = sameSpeed ? this.data.rounds : 0
@@ -193,6 +277,9 @@ Page({
     wx.navigateTo({ url: '/pages/history/history?mode=koch' })
   },
 
-  onHide() { this.stopPlayback() },
-  onUnload() { this.stopPlayback() },
+  onHide() {
+    this.cancelKeyTouch()
+    this.stopPlayback()
+  },
+  onUnload() { this.onHide() },
 })

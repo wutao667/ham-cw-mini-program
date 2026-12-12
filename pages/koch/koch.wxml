@@ -44,12 +44,21 @@
 
   <view class="quick-grid quick-toolbar">
     <view class="section-title">快捷输入</view>
-    <button class="quick-key secondary-button" bindtap="backspace" disabled="{{!input.length || submitted}}" aria-label="回删">←</button>
+    <button class="quick-key secondary-button" data-backspace="{{true}}"
+      bindtouchstart="startKeyTouch" catchtouchmove="moveKeyTouch"
+      bindtouchend="endKeyTouch" bindtouchcancel="cancelKeyTouch"
+      disabled="{{!input.length || submitted}}" aria-label="回删">←</button>
     <button class="quick-key primary-button" bindtap="submit" disabled="{{input.length !== 25 || submitted}}">提交</button>
   </view>
   <view class="quick-grid">
     <button wx:for="{{keys}}" wx:key="value" class="quick-key" data-value="{{item.value}}"
-      disabled="{{!item.enabled}}" bindtap="enterCharacter">{{item.value}}</button>
+      bindtouchstart="startKeyTouch" catchtouchmove="moveKeyTouch"
+      bindtouchend="endKeyTouch" bindtouchcancel="cancelKeyTouch"
+      disabled="{{!item.enabled}}">{{item.value}}</button>
+  </view>
+  <view wx:if="{{keyPreview}}" class="key-preview" aria-hidden="true"
+    style="left: {{keyPreview.left}}px; top: {{keyPreview.top}}px; width: {{keyPreview.width}}px; height: {{keyPreview.height}}px">
+    {{keyPreview.label}}
   </view>
   <view class="score-actions">
     <button class="score-button primary-button" bindtap="recordScore">记录成绩</button>

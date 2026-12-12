@@ -30,3 +30,19 @@
 .quick-toolbar .quick-key.secondary-button { background: #e0eee7; }
 .quick-toolbar .quick-key.primary-button { background: #d66b3d; color: #fff; }
 .quick-grid .quick-key[disabled] { background: #e8e5dc; color: #8c918d; }
+.key-preview {
+  position: fixed;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  pointer-events: none;
+  color: #173c30;
+  background: #fffdf7;
+  border: 2rpx solid #31755d;
+  border-radius: 14rpx;
+  box-shadow: 0 5rpx 18rpx rgba(23, 60, 48, .22);
+  font-size: 44rpx;
+  font-weight: 750;
+}
