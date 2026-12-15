@@ -147,8 +147,12 @@ Page({
 
     if (this.data.answer && !this.data.submitted && (backspace || this.data.input.length < ROUND_SIZE)) {
       const { kochVibration = 1 } = getApp().globalData.cwSettings
-      const type = [null, 'light', 'medium', 'heavy'][kochVibration]
-      if (type && typeof wx.vibrateShort === 'function') wx.vibrateShort({ type, fail() {} })
+      const type = [null, 'light', 'heavy', 'heavy'][kochVibration]
+      if (kochVibration === 3 && typeof wx.vibrateLong === 'function') {
+        wx.vibrateLong({ fail() {} })
+      } else if (type && typeof wx.vibrateShort === 'function') {
+        wx.vibrateShort({ type, fail() {} })
+      }
     }
 
     const gesture = { id: touch.identifier, backspace, touch, moves: [], rects: null }
