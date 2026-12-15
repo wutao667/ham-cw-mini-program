@@ -232,10 +232,14 @@ Page({
   },
 
   backspace() {
-    if (this.data.submitted) return
-    this.setData({ highlightedKey: '' })
+    if (this.data.submitted || !this.data.input.length) return
     const input = this.data.input.slice(0, -1)
-    this.setData({ input, inputGroups: groupCharacters(input) })
+    this.setData({
+      input,
+      inputGroups: groupCharacters(input),
+      highlightedKey: '←',
+      highlightPhase: !this.data.highlightPhase,
+    })
   },
 
   submit() {

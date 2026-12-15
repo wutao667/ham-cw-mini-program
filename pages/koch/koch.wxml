@@ -44,7 +44,7 @@
 
   <view class="quick-grid quick-toolbar">
     <view class="section-title">快捷输入</view>
-    <button class="quick-key secondary-button" data-backspace="{{true}}"
+    <button class="quick-key secondary-button {{highlightedKey === '←' ? (highlightPhase ? 'key-fade-a' : 'key-fade-b') : ''}}" data-backspace="{{true}}"
       bindtouchstart="startKeyTouch" catchtouchmove="moveKeyTouch"
       bindtouchend="endKeyTouch" bindtouchcancel="cancelKeyTouch"
       disabled="{{!input.length || submitted}}" aria-label="回删">←</button>
