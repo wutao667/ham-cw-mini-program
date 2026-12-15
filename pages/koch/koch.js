@@ -43,7 +43,6 @@ Page({
     total: 0,
     correct: 0,
     accuracy: 0,
-    keyPreview: null,
     highlightedKey: '',
     highlightPhase: false,
   },
@@ -208,26 +207,11 @@ Page({
       this.cancelKeyTouch()
       if (key && gesture.backspace) this.backspace()
       else if (key) this.enterCharacter(key.dataset.value)
-    } else if (key !== gesture.previewKey) {
-      gesture.previewKey = key
-      this.setData({ keyPreview: key ? this.previewForKey(key) : null })
     }
-  },
-
-  previewForKey(key) {
-    const { windowWidth, windowHeight } = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()
-    const inset = 4
-    const width = Math.min(key.width * 1.25, windowWidth - inset * 2)
-    const height = Math.min(key.height * 1.5, windowHeight - inset * 2)
-    const left = Math.min(windowWidth - width - inset, Math.max(inset, key.left + (key.width - width) / 2))
-    const above = key.top - height - inset
-    const top = Math.min(windowHeight - height - inset, Math.max(inset, above >= inset ? above : key.bottom + inset))
-    return { left, top, width, height, label: key.dataset.backspace ? '←' : key.dataset.value }
   },
 
   cancelKeyTouch() {
     this.keyTouch = null
-    if (this.data.keyPreview) this.setData({ keyPreview: null })
   },
 
   enterCharacter(value) {
