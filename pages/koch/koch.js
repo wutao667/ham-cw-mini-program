@@ -44,6 +44,7 @@ Page({
     correct: 0,
     accuracy: 0,
     keyPreview: null,
+    highlightedIndex: -1,
   },
 
   onLoad() {
@@ -57,6 +58,7 @@ Page({
   },
 
   selectLesson(lesson) {
+    this.clearInputHighlight()
     this.cancelKeyTouch()
     this.stopPlayback()
     this.setData({
@@ -100,6 +102,7 @@ Page({
   },
 
   nextRound() {
+    this.clearInputHighlight()
     this.cancelKeyTouch()
     const pool = ORDER.slice(0, this.data.lesson + 1)
     const answer = Array.from({ length: ROUND_SIZE }, () => pool[Math.floor(Math.random() * pool.length)]).join('')
@@ -164,10 +167,13 @@ Page({
     const { kochVibration = 1 } = getApp().globalData.cwSettings
     const type = [null, 'medium', 'heavy', 'heavy'][kochVibration]
     if (!type || typeof wx.vibrateShort !== 'function') return
-    wx.vibrateShort({ type, fail() {} })
-    if (kochVibration === 3) {
-      this.keyVibrationTimer = setTimeout(() => wx.vibrateShort({ type, fail() {} }), 50)
+    let pulsesRemaining = kochVibration === 3 ? 5 : 1
+    const pulse = () => {
+      wx.vibrateShort({ type, fail() {} })
+      pulsesRemaining -= 1
+      this.keyVibrationTimer = pulsesRemaining > 0 ? setTimeout(pulse, 50) : null
     }
+    pulse()
   },
 
   moveKeyTouch(event) {
@@ -239,11 +245,20 @@ Page({
     }
     if (submitted || input.length >= ROUND_SIZE) return
     const nextInput = input + value
-    this.setData({ input: nextInput, inputGroups: groupCharacters(nextInput) })
+    clearTimeout(this.inputHighlightTimer)
+    this.setData({ input: nextInput, inputGroups: groupCharacters(nextInput), highlightedIndex: input.length })
+    this.inputHighlightTimer = setTimeout(() => this.clearInputHighlight(), 220)
+  },
+
+  clearInputHighlight() {
+    clearTimeout(this.inputHighlightTimer)
+    this.inputHighlightTimer = null
+    if (this.data.highlightedIndex !== -1) this.setData({ highlightedIndex: -1 })
   },
 
   backspace() {
     if (this.data.submitted) return
+    this.clearInputHighlight()
     const input = this.data.input.slice(0, -1)
     this.setData({ input, inputGroups: groupCharacters(input) })
   },
@@ -251,6 +266,7 @@ Page({
   submit() {
     const { answer, input, submitted } = this.data
     if (submitted || !answer || input.length !== ROUND_SIZE) return
+    this.clearInputHighlight()
     this.cancelKeyTouch()
     const roundCorrect = input.split('').filter((value, index) => value === answer[index]).length
     const sameSpeed = this.scoreWpm === this.roundAudio.wpm && this.scoreEffectiveWpm === this.roundAudio.effectiveWpm
@@ -293,6 +309,7 @@ Page({
   },
 
   onHide() {
+    this.clearInputHighlight()
     clearTimeout(this.keyVibrationTimer)
     this.cancelKeyTouch()
     this.stopPlayback()

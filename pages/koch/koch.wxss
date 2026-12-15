@@ -21,6 +21,7 @@
 .muted { color: #65756d; font-size: 20rpx; }
 .copy-group { display: flex; justify-content: center; }
 .character { width: 40rpx; font-family: monospace; font-size: 27rpx; line-height: 34rpx; }
+.character.just-entered { color: #173c30; background: #c8e4d6; border-radius: 5rpx; }
 .character.wrong { color: #ad432b; font-weight: 800; background: #f9e6df; border-radius: 5rpx; }
 .answer-placeholder { padding-top: 68rpx; }
 .quick-toolbar { align-items: center; margin: 18rpx 0 8rpx; }
