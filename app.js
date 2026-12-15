@@ -13,6 +13,7 @@ App({
     cwSettings: {
       wpm: 15,
       frequency: 650,
+      kochVibration: 1,
     },
   },
 })

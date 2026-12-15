@@ -48,6 +48,15 @@
     <view class="frequency-scale"><text>低 · 400 Hz</text><text>900 Hz · 高</text></view>
   </view>
 
+  <view class="settings-card panel">
+    <view class="setting-title-row">
+      <text class="setting-title">Koch 按键振动</text>
+      <view class="setting-value">{{vibrationLabels[kochVibration]}}</view>
+    </view>
+    <slider min="0" max="3" step="1" value="{{kochVibration}}" bindchange="changeKochVibration" />
+    <view class="frequency-scale"><text>关闭</text><text>轻</text><text>中</text><text>强</text></view>
+  </view>
+
   <view class="standard-card panel">
     <view class="standard-head">
       <view>

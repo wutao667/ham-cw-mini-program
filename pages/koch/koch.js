@@ -145,6 +145,12 @@ Page({
     const { value, backspace } = event.currentTarget.dataset
     if (backspace ? (!this.data.input || this.data.submitted) : !lessonKeys(this.data.lesson).some(key => key.value === value && key.enabled)) return
 
+    if (this.data.answer && !this.data.submitted && (backspace || this.data.input.length < ROUND_SIZE)) {
+      const { kochVibration = 1 } = getApp().globalData.cwSettings
+      const type = [null, 'light', 'medium', 'heavy'][kochVibration]
+      if (type && typeof wx.vibrateShort === 'function') wx.vibrateShort({ type, fail() {} })
+    }
+
     const gesture = { id: touch.identifier, backspace, touch, moves: [], rects: null }
     this.keyTouch = gesture
     wx.createSelectorQuery().in(this).selectAll('.quick-key')
