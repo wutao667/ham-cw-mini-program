@@ -7,8 +7,7 @@ Page({
     wpm: 15,
     frequency: 650,
     effectiveWpm: 15,
-    kochVibration: 1,
-    vibrationLabels: ['关闭', '轻', '中', '强'],
+    kochVibration: true,
     presets: [5, 10, 15, 20, 25, 30],
     unitMs: 80,
     dashMs: 240,
@@ -21,7 +20,7 @@ Page({
 
   onLoad() {
     const settings = app.globalData.cwSettings
-    this.setData({ kochVibration: settings.kochVibration ?? 1 })
+    this.setData({ kochVibration: Boolean(settings.kochVibration ?? true) })
     this.applySettings(settings.wpm, settings.frequency, settings.effectiveWpm || settings.wpm, false)
   },
 
@@ -42,7 +41,7 @@ Page({
   },
 
   changeKochVibration(event) {
-    const kochVibration = Number(event.detail.value)
+    const kochVibration = event.detail.value
     this.setData({ kochVibration })
     app.globalData.cwSettings.kochVibration = kochVibration
     wx.setStorageSync('cwSettings', app.globalData.cwSettings)

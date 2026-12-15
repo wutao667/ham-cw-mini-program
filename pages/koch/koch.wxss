@@ -21,7 +21,6 @@
 .muted { color: #65756d; font-size: 20rpx; }
 .copy-group { display: flex; justify-content: center; }
 .character { width: 40rpx; font-family: monospace; font-size: 27rpx; line-height: 34rpx; }
-.character.just-entered { color: #173c30; background: #c8e4d6; border-radius: 5rpx; }
 .character.wrong { color: #ad432b; font-weight: 800; background: #f9e6df; border-radius: 5rpx; }
 .answer-placeholder { padding-top: 68rpx; }
 .quick-toolbar { align-items: center; margin: 18rpx 0 8rpx; }
@@ -31,6 +30,17 @@
 .quick-toolbar .quick-key.secondary-button { background: #e0eee7; }
 .quick-toolbar .quick-key.primary-button { background: #d66b3d; color: #fff; }
 .quick-grid .quick-key[disabled] { background: #e8e5dc; color: #8c918d; }
+.key-fade-a { animation: key-fade-a 1s ease-out; }
+.key-fade-b { animation: key-fade-b 1s ease-out; }
+/* Alternate animation names so consecutive entries of the same key restart the fade. */
+@keyframes key-fade-a {
+  from { background-color: #bf521e; color: #fff; }
+  to { background-color: #fffdf7; color: #173c30; }
+}
+@keyframes key-fade-b {
+  from { background-color: #bf521e; color: #fff; }
+  to { background-color: #fffdf7; color: #173c30; }
+}
 .key-preview {
   position: fixed;
   z-index: 10;

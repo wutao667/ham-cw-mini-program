@@ -20,7 +20,7 @@
     <view class="panel copy-box">
       <view class="box-title">你的输入 <text class="muted">{{input.length}} / 25</text></view>
       <view class="copy-group" wx:for="{{inputGroups}}" wx:for-item="group" wx:key="index">
-        <text wx:for="{{group.characters}}" wx:key="index" class="character {{item.wrong ? 'wrong' : ''}} {{item.index === highlightedIndex ? 'just-entered' : ''}}">{{item.value}}</text>
+        <text wx:for="{{group.characters}}" wx:key="index" class="character {{item.wrong ? 'wrong' : ''}}">{{item.value}}</text>
       </view>
     </view>
     <text class="muted">VS</text>
@@ -51,7 +51,8 @@
     <button class="quick-key primary-button" bindtap="submit" disabled="{{input.length !== 25 || submitted}}">提交</button>
   </view>
   <view class="quick-grid">
-    <button wx:for="{{keys}}" wx:key="value" class="quick-key" data-value="{{item.value}}"
+    <button wx:for="{{keys}}" wx:key="value"
+      class="quick-key {{highlightedKey === item.value ? (highlightPhase ? 'key-fade-a' : 'key-fade-b') : ''}}" data-value="{{item.value}}"
       bindtouchstart="startKeyTouch" catchtouchmove="moveKeyTouch"
       bindtouchend="endKeyTouch" bindtouchcancel="cancelKeyTouch"
       disabled="{{!item.enabled}}">{{item.value}}</button>

@@ -44,7 +44,8 @@ Page({
     correct: 0,
     accuracy: 0,
     keyPreview: null,
-    highlightedIndex: -1,
+    highlightedKey: '',
+    highlightPhase: false,
   },
 
   onLoad() {
@@ -58,7 +59,7 @@ Page({
   },
 
   selectLesson(lesson) {
-    this.clearInputHighlight()
+    this.setData({ highlightedKey: '' })
     this.cancelKeyTouch()
     this.stopPlayback()
     this.setData({
@@ -102,7 +103,7 @@ Page({
   },
 
   nextRound() {
-    this.clearInputHighlight()
+    this.setData({ highlightedKey: '' })
     this.cancelKeyTouch()
     const pool = ORDER.slice(0, this.data.lesson + 1)
     const answer = Array.from({ length: ROUND_SIZE }, () => pool[Math.floor(Math.random() * pool.length)]).join('')
@@ -163,17 +164,10 @@ Page({
   },
 
   vibrateKey() {
-    clearTimeout(this.keyVibrationTimer)
-    const { kochVibration = 1 } = getApp().globalData.cwSettings
-    const type = [null, 'medium', 'heavy', 'heavy'][kochVibration]
-    if (!type || typeof wx.vibrateShort !== 'function') return
-    let pulsesRemaining = kochVibration === 3 ? 5 : 1
-    const pulse = () => {
-      wx.vibrateShort({ type, fail() {} })
-      pulsesRemaining -= 1
-      this.keyVibrationTimer = pulsesRemaining > 0 ? setTimeout(pulse, 50) : null
+    const { kochVibration = true } = getApp().globalData.cwSettings
+    if (kochVibration && typeof wx.vibrateShort === 'function') {
+      wx.vibrateShort({ type: 'heavy', fail() {} })
     }
-    pulse()
   },
 
   moveKeyTouch(event) {
@@ -245,20 +239,17 @@ Page({
     }
     if (submitted || input.length >= ROUND_SIZE) return
     const nextInput = input + value
-    clearTimeout(this.inputHighlightTimer)
-    this.setData({ input: nextInput, inputGroups: groupCharacters(nextInput), highlightedIndex: input.length })
-    this.inputHighlightTimer = setTimeout(() => this.clearInputHighlight(), 220)
-  },
-
-  clearInputHighlight() {
-    clearTimeout(this.inputHighlightTimer)
-    this.inputHighlightTimer = null
-    if (this.data.highlightedIndex !== -1) this.setData({ highlightedIndex: -1 })
+    this.setData({
+      input: nextInput,
+      inputGroups: groupCharacters(nextInput),
+      highlightedKey: value,
+      highlightPhase: !this.data.highlightPhase,
+    })
   },
 
   backspace() {
     if (this.data.submitted) return
-    this.clearInputHighlight()
+    this.setData({ highlightedKey: '' })
     const input = this.data.input.slice(0, -1)
     this.setData({ input, inputGroups: groupCharacters(input) })
   },
@@ -266,7 +257,7 @@ Page({
   submit() {
     const { answer, input, submitted } = this.data
     if (submitted || !answer || input.length !== ROUND_SIZE) return
-    this.clearInputHighlight()
+    this.setData({ highlightedKey: '' })
     this.cancelKeyTouch()
     const roundCorrect = input.split('').filter((value, index) => value === answer[index]).length
     const sameSpeed = this.scoreWpm === this.roundAudio.wpm && this.scoreEffectiveWpm === this.roundAudio.effectiveWpm
@@ -309,8 +300,7 @@ Page({
   },
 
   onHide() {
-    this.clearInputHighlight()
-    clearTimeout(this.keyVibrationTimer)
+    this.setData({ highlightedKey: '' })
     this.cancelKeyTouch()
     this.stopPlayback()
   },
