@@ -54,7 +54,7 @@
       <view class="setting-value">{{vibrationLabels[kochVibration]}}</view>
     </view>
     <slider min="0" max="3" step="1" value="{{kochVibration}}" bindchange="changeKochVibration" />
-    <view class="frequency-scale"><text>关闭</text><text>轻短震</text><text>强短震</text><text>长震</text></view>
+    <view class="frequency-scale"><text>关闭</text><text>中力度短震</text><text>高力度短震</text><text>高力度双震</text></view>
   </view>
 
   <view class="standard-card panel">

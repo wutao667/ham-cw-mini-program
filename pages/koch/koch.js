@@ -146,13 +146,7 @@ Page({
     if (backspace ? (!this.data.input || this.data.submitted) : !lessonKeys(this.data.lesson).some(key => key.value === value && key.enabled)) return
 
     if (this.data.answer && !this.data.submitted && (backspace || this.data.input.length < ROUND_SIZE)) {
-      const { kochVibration = 1 } = getApp().globalData.cwSettings
-      const type = [null, 'light', 'heavy', 'heavy'][kochVibration]
-      if (kochVibration === 3 && typeof wx.vibrateLong === 'function') {
-        wx.vibrateLong({ fail() {} })
-      } else if (type && typeof wx.vibrateShort === 'function') {
-        wx.vibrateShort({ type, fail() {} })
-      }
+      this.vibrateKey()
     }
 
     const gesture = { id: touch.identifier, backspace, touch, moves: [], rects: null }
@@ -163,6 +157,17 @@ Page({
         gesture.rects = rects || []
         this.updateKeyTouch(gesture)
       }).exec()
+  },
+
+  vibrateKey() {
+    clearTimeout(this.keyVibrationTimer)
+    const { kochVibration = 1 } = getApp().globalData.cwSettings
+    const type = [null, 'medium', 'heavy', 'heavy'][kochVibration]
+    if (!type || typeof wx.vibrateShort !== 'function') return
+    wx.vibrateShort({ type, fail() {} })
+    if (kochVibration === 3) {
+      this.keyVibrationTimer = setTimeout(() => wx.vibrateShort({ type, fail() {} }), 50)
+    }
   },
 
   moveKeyTouch(event) {
@@ -288,6 +293,7 @@ Page({
   },
 
   onHide() {
+    clearTimeout(this.keyVibrationTimer)
     this.cancelKeyTouch()
     this.stopPlayback()
   },
